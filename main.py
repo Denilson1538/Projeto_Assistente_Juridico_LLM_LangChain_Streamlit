@@ -1,10 +1,13 @@
 import streamlit as st
-from langchain_openai import ChatOpenAI
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_community.vectorstores import FAISS
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 from dotenv import load_dotenv
 import os
+
 
 # 1. Configuração inicial (deve ser a primeira linha de comando Streamlit)
 st.set_page_config(page_title="Analista Jurídico", layout="wide")
@@ -13,22 +16,28 @@ st.set_page_config(page_title="Analista Jurídico", layout="wide")
 load_dotenv()
 api_key = os.getenv("OPENAI_API_KEY")
 
-# 2. Funções de suporte com Cache para performance
-@st.cache_data
-def processar_pdf(arquivo_enviado):
-    try:
-        leitor = PdfReader(arquivo_enviado)
-        texto = ""
-        for pagina in leitor.pages:
-            conteudo = pagina.extract_text()
-            if conteudo:
-                texto += conteudo
-        return texto
-    except Exception as e:
-        return f"Erro ao ler PDF: {e}"
+# --- FUNÇÕES DE INTELIGÊNCIA ---
 
-# 3. Interface Principal
-st.title("⚖️ Especialista Jurídico IA")
+def processar_e_indexar_pdf(arquivo_pdf):
+    # 1. Lê o PDF
+    leitor = PdfReader(arquivo_pdf)
+    texto = "".join([p.extract_text() for p in leitor.pages if p.extract_text()])
+    
+    # 2. Divide o texto em pedaços (Chunks)
+    # Importante para não perder o contexto entre as páginas
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=1000,
+        chunk_overlap=200 # Sobreposição para não cortar frases ao meio
+    )
+    pedacos = text_splitter.split_text(texto)
+    
+    # 3. Cria os Embeddings e a Base de Vetores (FAISS)
+    embeddings = OpenAIEmbeddings()
+    vectorstore = FAISS.from_texts(pedacos, embeddings)
+    return vectorstore
+
+# --- INTERFACE ---
+st.title("⚖️ Sistema de Análise Jurídica com RAG")
 st.markdown("---")
 
 # Sidebar para configurações
@@ -37,38 +46,39 @@ with st.sidebar:
     modelo_selecionado = st.selectbox("Modelo", ["gpt-3.5-turbo", "gpt-4-turbo"])
     temperatura = st.slider("Criatividade (Temperature)", 0.0, 1.0, 0.2)
 
-# Área de Upload
-arquivo = st.file_uploader("Arraste seu PDF (Acórdão, Petição, etc.)", type="pdf")
+arquivo = st.file_uploader("Carrege o seu do PDF (Acórdão, Petição, etc.)", type="pdf")
 
 if arquivo:
-    with st.status("Processando documento...", expanded=False) as status:
-        texto_extraido = processar_pdf(arquivo)
-        status.update(label="Documento lido com sucesso!", state="complete")
-    
-    pergunta = st.text_area("O que deseja analisar?", placeholder="Ex: Qual a fundamentação legal da condenação?")
+    # Usamos o session_state para não reprocessar o PDF a cada pergunta
+    if "vetores" not in st.session_state:
+        with st.spinner("Criando base de conhecimento (Embeddings)..."):
+            st.session_state.vetores = processar_e_indexar_pdf(arquivo)
+            st.success("Documento indexado!")
 
-    if st.button("Analisar"):
-        if not api_key:
-            st.error("Chave API não encontrada. Verifique seu arquivo .env")
-        else:
-            with st.spinner("Aguardando resposta da IA..."):
-                # Setup LangChain
-                prompt = PromptTemplate.from_template("""
-                Você é um especialista jurídico sênior. Analise o documento abaixo:
-                
-                CONTEÚDO: {contexto}
-                
-                PERGUNTA: {pergunta}
-                """)
-                
-                llm = ChatOpenAI(model=modelo_selecionado, temperature=temperatura, api_key=api_key)
-                chain = prompt | llm | StrOutputParser()
-                
-                try:
-                    resposta = chain.invoke({"contexto": texto_extraido[:10000], "pergunta": pergunta}) # Limite de 10k chars para teste
-                    st.subheader("Análise Detalhada")
-                    st.info(resposta)
-                except Exception as e:
-                    st.error(f"Erro na chamada da OpenAI: {e}")
-else:
-    st.info("Aguardando upload de arquivo para iniciar.")
+    pergunta = st.text_input("Sua dúvida jurídica sobre este documento: Ex: Qual a fundamentação legal da condenação?")
+
+    if pergunta:
+        with st.spinner("Buscando nos autos..."):
+            # 4. Busca os trechos mais relevantes (Similares à pergunta)
+            documentos_relevantes = st.session_state.vetores.similarity_search(pergunta, k=3)
+            contexto_filtrado = "\n\n".join([doc.page_content for doc in documentos_relevantes])
+
+            # 5. Executa a Chain com o contexto específico
+            prompt = PromptTemplate.from_template("""
+            Você é um especialista jurídico. Use os trechos do processo abaixo para responder à pergunta.
+            Se não encontrar a resposta no texto, diga que não há informações suficientes no documento.
+
+            TRECHOS RELEVANTES: {contexto}
+
+            PERGUNTA: {pergunta}
+            """)
+
+            llm = ChatOpenAI(model=modelo_selecionado, temperature=temperatura, api_key=api_key)
+            chain = prompt | llm | StrOutputParser()
+            
+            resposta = chain.invoke({"contexto": contexto_filtrado, "pergunta": pergunta})
+            st.subheader("Análise Detalhada:")
+            st.write(resposta)
+
+            with st.expander("Ver trechos originais utilizados"):
+                st.write(contexto_filtrado)

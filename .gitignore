@@ -2,3 +2,5 @@
 *.env
 .venv
 langchain
+
+test.py
