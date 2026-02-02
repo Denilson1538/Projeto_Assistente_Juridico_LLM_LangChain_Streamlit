@@ -12,6 +12,7 @@ import os
 # 1. Configuração inicial (deve ser a primeira linha de comando Streamlit)
 st.set_page_config(page_title="Analista Jurídico", layout="wide")
 
+
 # Carrega variáveis de ambiente
 load_dotenv()
 api_key = os.getenv("OPENAI_API_KEY")
@@ -37,7 +38,7 @@ def processar_e_indexar_pdf(arquivo_pdf):
     return vectorstore
 
 # --- INTERFACE ---
-st.title("⚖️ Sistema de Análise Jurídica com RAG")
+st.title("Sistema de Análise Jurídica com RAG")
 st.markdown("---")
 
 # Sidebar para configurações
