@@ -5,3 +5,4 @@ langchain-core
 faiss-cpu
 langchain-community
 pypdf
+streamlit
