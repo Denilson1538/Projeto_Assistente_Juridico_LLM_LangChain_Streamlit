@@ -18,18 +18,31 @@ header {
     background-color: transparent !important;
 }
 
-/* Garante que o botão de reabrir a barra lateral fique visível e escuro */
+/* Botão de abrir a barra lateral (estilo limpo igual ao de fechar) */
 [data-testid="stExpandSidebarButton"],
 [data-testid="collapsedControl"] {
-    color: #1F2937 !important;
-    background-color: #FFFFFF !important;
-    border: 1px solid #E5E7EB !important;
+    background-color: transparent !important;
+    border: none !important;
     border-radius: 8px !important;
+    transition: background-color 0.2s ease !important;
 }
-[data-testid="stExpandSidebarButton"] svg,
-[data-testid="collapsedControl"] svg {
-    fill: #1F2937 !important;
-    color: #1F2937 !important;
+
+/* Cor do ícone (funciona para fonte Material e SVG) */
+[data-testid="stExpandSidebarButton"] *,
+[data-testid="collapsedControl"] * {
+    color: #6B7280 !important;
+    fill: #6B7280 !important;
+}
+
+/* Efeito ao passar o mouse */
+[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="collapsedControl"]:hover {
+    background-color: #E5E7EB !important;
+}
+[data-testid="stExpandSidebarButton"]:hover *,
+[data-testid="collapsedControl"]:hover * {
+    color: #111827 !important;
+    fill: #111827 !important;
 }
 
 /* Limita a largura central */
@@ -168,6 +181,22 @@ div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"]:hover {
     color: #9CA3AF !important;
 }
 
+/* Botão de enviar mensagem (azul com seta branca) */
+[data-testid="stChatInputSubmitButton"] {
+    background-color: #38BDF8 !important;
+    color: #FFFFFF !important;
+    border-radius: 10px !important;
+    transition: background-color 0.2s ease !important;
+}
+[data-testid="stChatInputSubmitButton"]:hover {
+    background-color: #0EA5E9 !important;
+}
+[data-testid="stChatInputSubmitButton"] svg,
+[data-testid="stChatInputSubmitButton"] * {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+
 /* Mensagens do chat */
 [data-testid="stChatMessage"] {
     background-color: #FFFFFF !important;
@@ -202,4 +231,31 @@ div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"]:hover {
     font-size: 0.75rem;
     color: #9CA3AF;
     margin-top: 24px;
+}
+
+/* Botões secundários gerais (inclui as perguntas sugeridas após as respostas) */
+button[kind="secondary"],
+button[data-testid="stBaseButton-secondary"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 12px !important;
+    color: #374151 !important;
+    padding: 8px 16px !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03) !important;
+    transition: all 0.2s ease !important;
+}
+button[kind="secondary"] p,
+button[data-testid="stBaseButton-secondary"] p {
+    color: #374151 !important;
+    font-size: 0.9rem !important;
+}
+button[kind="secondary"]:hover,
+button[data-testid="stBaseButton-secondary"]:hover {
+    border-color: #38BDF8 !important;
+    background-color: #F0F9FF !important;
+    color: #0284C7 !important;
+}
+button[kind="secondary"]:hover p,
+button[data-testid="stBaseButton-secondary"]:hover p {
+    color: #0284C7 !important;
 }

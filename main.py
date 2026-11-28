@@ -1,10 +1,12 @@
 import os
+import re
 import streamlit as st
 from dotenv import load_dotenv
 from pypdf import PdfReader
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from langchain_core.prompts import PromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -15,6 +17,13 @@ st.set_page_config(page_title="Analista Jurídico", page_icon="⚖️", layout="
 load_dotenv()
 api_key = os.getenv("OPENAI_API_KEY")
 
+# Perguntas frequentes padrão (usadas caso o modelo não retorne sugestões)
+SUGESTOES_PADRAO = [
+    "Quais são os principais riscos jurídicos identificados neste processo?",
+    "Há algum prazo recursal ou obrigação de fazer pendente?",
+    "Quais provas ou documentos foram citados como determinantes?"
+]
+
 # --- CARREGAMENTO DO CSS EXTERNO ---
 def carregar_css(caminho_arquivo):
     with open(caminho_arquivo, encoding="utf-8") as f:
@@ -24,47 +33,114 @@ carregar_css("style.css")
 
 # --- FUNÇÕES DE INTELIGÊNCIA ---
 def processar_e_indexar_pdfs(arquivos_pdf):
-    texto_completo = ""
-    for arquivo in arquivos_pdf:
-        leitor = PdfReader(arquivo)
-        texto_arquivo = "".join([p.extract_text() for p in leitor.pages if p.extract_text()])
-        texto_completo += f"\n\n--- INÍCIO DO DOCUMENTO: {arquivo.name} ---\n{texto_arquivo}"
-
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=1000,
         chunk_overlap=200
     )
-    pedacos = text_splitter.split_text(texto_completo)
+    documentos = []
+
+    for arquivo in arquivos_pdf:
+        leitor = PdfReader(arquivo)
+        for num_pagina, pagina in enumerate(leitor.pages, start=1):
+            texto_pagina = pagina.extract_text()
+            if texto_pagina:
+                pedacos = text_splitter.split_text(texto_pagina)
+                for pedaco in pedacos:
+                    documentos.append(
+                        Document(
+                            page_content=pedaco,
+                            metadata={
+                                "source": arquivo.name,
+                                "page": num_pagina
+                            }
+                        )
+                    )
 
     embeddings = OpenAIEmbeddings(api_key=api_key)
-    vectorstore = FAISS.from_texts(pedacos, embeddings)
+    vectorstore = FAISS.from_documents(documentos, embeddings)
     return vectorstore
 
 def responder_pergunta(pergunta, modelo, temperatura):
-    documentos_relevantes = st.session_state.vetores.similarity_search(pergunta, k=6)
-    contexto_filtrado = "\n\n".join([doc.page_content for doc in documentos_relevantes])
+    arquivos_ativos = st.session_state.arquivos_atuais
+    documentos_relevantes = []
 
-    prompt = PromptTemplate.from_template("""
-    Você é um especialista jurídico. Use os trechos dos processos abaixo para responder à pergunta.
-    Se não encontrar a resposta no texto, diga que não há informações suficientes nos documentos.
+    # Busca trechos equilibrados de CADA arquivo anexado
+    k_por_arquivo = max(3, 8 // max(1, len(arquivos_ativos)))
+    for nome_arquivo in arquivos_ativos:
+        docs_arquivo = st.session_state.vetores.similarity_search(
+            pergunta,
+            k=k_por_arquivo,
+            filter={"source": nome_arquivo}
+        )
+        documentos_relevantes.extend(docs_arquivo)
 
-    TRECHOS RELEVANTES: {contexto}
+    # Identifica explicitamente o arquivo e a página em CADA trecho
+    blocos_formatados = []
+    for doc in documentos_relevantes:
+        origem = doc.metadata.get("source", "Desconhecido")
+        pagina = doc.metadata.get("page", "?")
+        blocos_formatados.append(f"[ARQUIVO: {origem} | PÁGINA: {pagina}]\n{doc.page_content}")
 
-    PERGUNTA: {pergunta}
-    """)
+    contexto_filtrado = "\n\n---\n\n".join(blocos_formatados)
+    lista_arquivos = ", ".join(arquivos_ativos)
+
+    prompt = ChatPromptTemplate.from_messages([
+        (
+            "system",
+            """Você é um analista jurídico sênior especializado em revisão processual.
+            Documentos anexados nesta conversa: {lista_arquivos}.
+            Regras obrigatórias:
+            1. Responda exclusivamente com base nos trechos fornecidos.
+            2. Cada trecho começa com a etiqueta [ARQUIVO: nome | PÁGINA: X]. Use isso para distinguir rigorosamente um processo do outro.
+            3. Sempre cite o nome do arquivo e a página ao mencionar fatos, datas, partes ou valores.
+            4. Nunca misture informações de arquivos diferentes. Se a informação não constar em um documento, informe isso claramente.
+            5. Ao final da sua resposta, adicione exatamente a linha `---SUGESTOES---` seguida de 3 perguntas curtas e frequentes que um advogado faria a seguir sobre este caso (uma por linha, sem explicações extras)."""
+        ),
+        (
+            "human",
+            """TRECHOS RELEVANTES DOS AUTOS:
+            {contexto}
+
+            PERGUNTA:
+            {pergunta}"""
+        )
+    ])
 
     llm = ChatOpenAI(model=modelo, temperature=temperatura, api_key=api_key)
     chain = prompt | llm | StrOutputParser()
-    resposta = chain.invoke({"contexto": contexto_filtrado, "pergunta": pergunta})
-    return resposta, contexto_filtrado
+    resposta_bruta = chain.invoke({
+        "lista_arquivos": lista_arquivos,
+        "contexto": contexto_filtrado,
+        "pergunta": pergunta
+    })
+
+    # Separa a resposta das sugestões geradas
+    if "---SUGESTOES---" in resposta_bruta:
+        partes = resposta_bruta.split("---SUGESTOES---", 1)
+        resposta = partes[0].strip()
+        linhas = [l.strip() for l in partes[1].strip().splitlines() if l.strip()]
+        sugestoes = [re.sub(r"^[\d\-\*\.\)\s]+", "", l).strip() for l in linhas][:3]
+    else:
+        resposta = resposta_bruta.strip()
+        sugestoes = SUGESTOES_PADRAO
+
+    if not sugestoes:
+        sugestoes = SUGESTOES_PADRAO
+
+    # Escapa o cifrão ($) para o Streamlit não interpretar valores em R$ como fórmula LaTeX
+    resposta = resposta.replace("$", "\\$")
+
+    return resposta, contexto_filtrado, sugestoes
 
 # --- INICIALIZAÇÃO DO ESTADO ---
 if "mensagens" not in st.session_state:
     st.session_state.mensagens = []
 if "arquivos_atuais" not in st.session_state:
     st.session_state.arquivos_atuais = []
+if "sugestoes" not in st.session_state:
+    st.session_state.sugestoes = []
 
-# --- SIDEBAR (Upload de múltiplos PDFs e Parâmetros) ---
+# --- SIDEBAR (Upload de múltiplos PDFs, Modelo e Temperatura) ---
 with st.sidebar:
     st.markdown("### ⚖️ Analista Jurídico")
     st.caption("Carregue os autos para iniciar a análise.")
@@ -90,19 +166,18 @@ with st.sidebar:
             del st.session_state.vetores
 
     st.markdown("---")
-    temperatura = st.slider("Criatividade (Temperature)", 0.0, 1.0, 0.2)
-
-# --- BARRA SUPERIOR (Seletor de Modelo + Novo Chat) ---
-col_espaco, col_modelo, col_novo = st.columns([5.2, 2.2, 1.8])
-with col_modelo:
     modelo_selecionado = st.selectbox(
         "Modelo",
-        ["gpt-6-luna","gpt-4o-mini", "gpt-4o"],
-        label_visibility="collapsed"
+        ["gpt-6-luna", "gpt-4o-mini", "gpt-4o"]
     )
+    temperatura = st.slider("Criatividade (Temperature)", 0.0, 1.0, 1.0)
+
+# --- BARRA SUPERIOR (Apenas Novo Chat) ---
+col_espaco, col_novo = st.columns([7.5, 1.8])
 with col_novo:
     if st.button("✨ Novo Chat", type="primary", use_container_width=True):
         st.session_state.mensagens = []
+        st.session_state.sugestoes = []
         st.rerun()
 
 # --- ÁREA PRINCIPAL ---
@@ -133,6 +208,13 @@ for msg in st.session_state.mensagens:
             with st.expander("Ver trechos originais utilizados"):
                 st.write(msg["fontes"])
 
+# Sugestões clicáveis após a última resposta
+if len(st.session_state.mensagens) > 0 and st.session_state.sugestoes:
+    st.caption("💡 Perguntas sugeridas:")
+    for i, sug in enumerate(st.session_state.sugestoes):
+        if st.button(f"↪ {sug}", key=f"sugestao_{len(st.session_state.mensagens)}_{i}"):
+            pergunta_usuario = sug
+
 # Input fixo no rodapé
 input_chat = st.chat_input("Pergunte qualquer coisa sobre os processos...")
 if input_chat:
@@ -143,13 +225,16 @@ if pergunta_usuario:
     if "vetores" not in st.session_state:
         st.warning("⚠️ Por favor, carregue pelo menos um arquivo PDF na barra lateral antes de fazer uma pergunta.")
     else:
-        st.session_state.mensagens.append({"role": "user", "content": pergunta_usuario})
+        pergunta_exibicao = pergunta_usuario.replace("$", "\\$")
+        st.session_state.mensagens.append({"role": "user", "content": pergunta_exibicao})
         with st.chat_message("user"):
-            st.markdown(pergunta_usuario)
+            st.markdown(pergunta_exibicao)
 
         with st.chat_message("assistant"):
             with st.spinner("Buscando nos autos..."):
-                resposta, fontes = responder_pergunta(pergunta_usuario, modelo_selecionado, temperatura)
+                resposta, fontes, sugestoes = responder_pergunta(
+                    pergunta_usuario, modelo_selecionado, temperatura
+                )
                 st.markdown(resposta)
                 with st.expander("Ver trechos originais utilizados"):
                     st.write(fontes)
@@ -159,6 +244,7 @@ if pergunta_usuario:
             "content": resposta,
             "fontes": fontes
         })
+        st.session_state.sugestoes = sugestoes
         st.rerun()
 
 # Aviso discreto
