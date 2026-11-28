@@ -1,0 +1,205 @@
+/* Fundo geral e cor padrão de texto */
+.stApp {
+    background-color: #F8F9FA !important;
+    color: #1F2937 !important;
+}
+
+/* Remove apenas o menu, rodapé e botão Deploy (mantém o botão da barra lateral) */
+#MainMenu,
+footer,
+.stDeployButton,
+[data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"] {
+    visibility: hidden !important;
+    display: none !important;
+}
+
+header {
+    background-color: transparent !important;
+}
+
+/* Garante que o botão de reabrir a barra lateral fique visível e escuro */
+[data-testid="stExpandSidebarButton"],
+[data-testid="collapsedControl"] {
+    color: #1F2937 !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 8px !important;
+}
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="collapsedControl"] svg {
+    fill: #1F2937 !important;
+    color: #1F2937 !important;
+}
+
+/* Limita a largura central */
+.block-container {
+    max-width: 900px !important;
+    padding-top: 2rem !important;
+}
+
+/* Sidebar branca */
+[data-testid="stSidebar"] {
+    background-color: #FFFFFF !important;
+    border-right: 1px solid #EAECEF !important;
+}
+[data-testid="stSidebar"] * {
+    color: #1F2937 !important;
+}
+
+/* Upload de arquivo */
+[data-testid="stFileUploaderDropzone"] {
+    background-color: #F8F9FA !important;
+    border: 1.5px dashed #CBD5E1 !important;
+    border-radius: 12px !important;
+}
+[data-testid="stFileUploaderDropzone"] button {
+    background-color: #FFFFFF !important;
+    color: #1F2937 !important;
+    border: 1px solid #D1D5DB !important;
+    border-radius: 8px !important;
+}
+
+/* Seletor de modelo */
+div[data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 10px !important;
+    color: #1F2937 !important;
+}
+
+/* Botão Primário Azul (+ Novo Chat) */
+button[kind="primary"], button[data-testid="stBaseButton-primary"] {
+    background-color: #38BDF8 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
+}
+button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {
+    background-color: #0EA5E9 !important;
+}
+button[kind="primary"] p, button[data-testid="stBaseButton-primary"] p {
+    white-space: nowrap !important;
+    color: #FFFFFF !important;
+}
+
+/* Cards de sugestão */
+div[data-testid="stColumn"] button[kind="secondary"],
+div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 16px !important;
+    padding: 20px !important;
+    min-height: 130px !important;
+    width: 100% !important;
+    color: #374151 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    transition: all 0.2s ease !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+div[data-testid="stColumn"] button[kind="secondary"] p,
+div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"] p {
+    color: #374151 !important;
+    font-size: 0.92rem !important;
+    line-height: 1.45 !important;
+    text-align: left !important;
+}
+div[data-testid="stColumn"] button[kind="secondary"]:hover,
+div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"]:hover {
+    border-color: #38BDF8 !important;
+    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.12) !important;
+    transform: translateY(-2px);
+}
+
+/* Logo circular central */
+.center-logo {
+    width: 56px;
+    height: 56px;
+    background: radial-gradient(circle at 30% 30%, #374151, #111827);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 30px auto 14px auto;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    font-size: 24px;
+    color: white;
+}
+
+/* Textos de boas-vindas */
+.welcome-sub {
+    text-align: center;
+    color: #6B7280;
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+}
+.welcome-title {
+    text-align: center;
+    color: #111827;
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 32px;
+}
+
+/* Barra inferior do Chat */
+[data-testid="stBottom"],
+[data-testid="stBottom"] > div {
+    background-color: #F8F9FA !important;
+}
+[data-testid="stChatInput"],
+[data-testid="stChatInput"] > div,
+[data-testid="stChatInput"] [data-baseweb="textarea"],
+[data-testid="stChatInput"] [data-baseweb="base-input"] {
+    background-color: #FFFFFF !important;
+    border-color: #E5E7EB !important;
+    border-radius: 16px !important;
+}
+[data-testid="stChatInput"] textarea {
+    background-color: #FFFFFF !important;
+    color: #1F2937 !important;
+    caret-color: #1F2937 !important;
+}
+[data-testid="stChatInput"] textarea::placeholder {
+    color: #9CA3AF !important;
+}
+
+/* Mensagens do chat */
+[data-testid="stChatMessage"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #EAECEF !important;
+    border-radius: 14px !important;
+    padding: 1rem 1.2rem !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02) !important;
+}
+[data-testid="stChatMessage"] p,
+[data-testid="stChatMessage"] span,
+[data-testid="stChatMessage"] li,
+[data-testid="stChatMessage"] div,
+[data-testid="stChatMessage"] strong {
+    color: #1F2937 !important;
+}
+
+/* Expander */
+[data-testid="stExpander"] {
+    background-color: #F8F9FA !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 10px !important;
+}
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary * {
+    color: #374151 !important;
+}
+
+/* Aviso discreto */
+.disclaimer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #9CA3AF;
+    margin-top: 24px;
+}
