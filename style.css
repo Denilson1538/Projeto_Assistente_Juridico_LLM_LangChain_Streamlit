@@ -18,7 +18,7 @@ header {
     background-color: transparent !important;
 }
 
-/* Botão de abrir a barra lateral (estilo limpo igual ao de fechar) */
+/* Botão de abrir a barra lateral */
 [data-testid="stExpandSidebarButton"],
 [data-testid="collapsedControl"] {
     background-color: transparent !important;
@@ -26,15 +26,11 @@ header {
     border-radius: 8px !important;
     transition: background-color 0.2s ease !important;
 }
-
-/* Cor do ícone (funciona para fonte Material e SVG) */
 [data-testid="stExpandSidebarButton"] *,
 [data-testid="collapsedControl"] * {
     color: #6B7280 !important;
     fill: #6B7280 !important;
 }
-
-/* Efeito ao passar o mouse */
 [data-testid="stExpandSidebarButton"]:hover,
 [data-testid="collapsedControl"]:hover {
     background-color: #E5E7EB !important;
@@ -73,7 +69,7 @@ header {
     border-radius: 8px !important;
 }
 
-/* Seletor de modelo */
+/* Seletor de modelo e perfil */
 div[data-baseweb="select"] > div {
     background-color: #FFFFFF !important;
     border: 1px solid #E5E7EB !important;
@@ -81,8 +77,10 @@ div[data-baseweb="select"] > div {
     color: #1F2937 !important;
 }
 
-/* Botão Primário Azul (+ Novo Chat) */
-button[kind="primary"], button[data-testid="stBaseButton-primary"] {
+/* Botão Primário Azul (+ Novo Chat / Entrar / Cadastrar) */
+button[kind="primary"],
+button[data-testid="stBaseButton-primary"],
+[data-testid="stFormSubmitButton"] button {
     background-color: #38BDF8 !important;
     color: #FFFFFF !important;
     border: none !important;
@@ -90,43 +88,43 @@ button[kind="primary"], button[data-testid="stBaseButton-primary"] {
     font-weight: 500 !important;
     transition: all 0.2s ease !important;
 }
-button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {
+button[kind="primary"]:hover,
+button[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stFormSubmitButton"] button:hover {
     background-color: #0EA5E9 !important;
 }
-button[kind="primary"] p, button[data-testid="stBaseButton-primary"] p {
+button[kind="primary"] p,
+button[data-testid="stBaseButton-primary"] p,
+[data-testid="stFormSubmitButton"] button p {
     white-space: nowrap !important;
     color: #FFFFFF !important;
 }
 
-/* Cards de sugestão */
-div[data-testid="stColumn"] button[kind="secondary"],
-div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"] {
+/* Botões secundários gerais (perguntas sugeridas, lixeira, Voltar, Sair) */
+button[kind="secondary"],
+button[data-testid="stBaseButton-secondary"] {
     background-color: #FFFFFF !important;
     border: 1px solid #E5E7EB !important;
-    border-radius: 16px !important;
-    padding: 20px !important;
-    min-height: 130px !important;
-    width: 100% !important;
+    border-radius: 12px !important;
     color: #374151 !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    padding: 8px 16px !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03) !important;
     transition: all 0.2s ease !important;
-    display: flex !important;
-    align-items: flex-start !important;
-    justify-content: flex-start !important;
-    text-align: left !important;
 }
-div[data-testid="stColumn"] button[kind="secondary"] p,
-div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"] p {
+button[kind="secondary"] p,
+button[data-testid="stBaseButton-secondary"] p {
     color: #374151 !important;
-    font-size: 0.92rem !important;
-    line-height: 1.45 !important;
-    text-align: left !important;
+    font-size: 0.9rem !important;
 }
-div[data-testid="stColumn"] button[kind="secondary"]:hover,
-div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"]:hover {
+button[kind="secondary"]:hover,
+button[data-testid="stBaseButton-secondary"]:hover {
     border-color: #38BDF8 !important;
-    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.12) !important;
-    transform: translateY(-2px);
+    background-color: #F0F9FF !important;
+    color: #0284C7 !important;
+}
+button[kind="secondary"]:hover p,
+button[data-testid="stBaseButton-secondary"]:hover p {
+    color: #0284C7 !important;
 }
 
 /* Logo circular central */
@@ -181,7 +179,7 @@ div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"]:hover {
     color: #9CA3AF !important;
 }
 
-/* Botão de enviar mensagem (azul com seta branca) */
+/* Botão de enviar mensagem */
 [data-testid="stChatInputSubmitButton"] {
     background-color: #38BDF8 !important;
     color: #FFFFFF !important;
@@ -204,7 +202,7 @@ div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"]:hover {
     border-radius: 14px !important;
     padding: 1rem 1.2rem !important;
     margin-bottom: 12px !important;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02) !important;
 }
 [data-testid="stChatMessage"] p,
 [data-testid="stChatMessage"] span,
@@ -214,15 +212,75 @@ div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"]:hover {
     color: #1F2937 !important;
 }
 
-/* Expander */
+/* Expander claro */
 [data-testid="stExpander"] {
     background-color: #F8F9FA !important;
     border: 1px solid #E5E7EB !important;
     border-radius: 10px !important;
 }
+[data-testid="stExpander"] details summary,
 [data-testid="stExpander"] summary,
 [data-testid="stExpander"] summary * {
+    background-color: #F8F9FA !important;
+    color: #1F2937 !important;
+}
+
+/* Card de formulários (Login e Cadastro de Usuários) */
+[data-testid="stForm"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 16px !important;
+    padding: 24px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Rótulos dos campos (Novo usuário, Senha, Perfil, etc.) */
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label {
     color: #374151 !important;
+    font-weight: 500 !important;
+}
+
+/* Corrige inputs escuros (Usuário / Senha) */
+[data-testid="stTextInput"] [data-baseweb="input"],
+[data-testid="stTextInput"] [data-baseweb="base-input"],
+[data-testid="stTextInput"] input {
+    background-color: #FFFFFF !important;
+    color: #1F2937 !important;
+    -webkit-text-fill-color: #1F2937 !important;
+    caret-color: #1F2937 !important;
+}
+[data-testid="stTextInput"] [data-baseweb="input"] {
+    border: 1px solid #D1D5DB !important;
+    border-radius: 10px !important;
+}
+[data-testid="stTextInput"] input::placeholder {
+    color: #9CA3AF !important;
+    -webkit-text-fill-color: #9CA3AF !important;
+}
+
+/* Ícone de mostrar/ocultar senha e seta do selectbox */
+[data-testid="stTextInput"] button svg,
+[data-testid="stSelectbox"] svg {
+    color: #6B7280 !important;
+    fill: #6B7280 !important;
+}
+
+/* Menu suspenso do selectbox (opções ao clicar) */
+ul[data-baseweb="menu"] {
+    background-color: #FFFFFF !important;
+}
+ul[data-baseweb="menu"] li {
+    color: #1F2937 !important;
+}
+
+/* Tags de código (ex: perfil do usuário) com fundo claro */
+code {
+    background-color: #F3F4F6 !important;
+    color: #1F2937 !important;
+    padding: 2px 6px !important;
+    border-radius: 6px !important;
 }
 
 /* Aviso discreto */
@@ -231,31 +289,4 @@ div[data-testid="stColumn"] button[data-testid="stBaseButton-secondary"]:hover {
     font-size: 0.75rem;
     color: #9CA3AF;
     margin-top: 24px;
-}
-
-/* Botões secundários gerais (inclui as perguntas sugeridas após as respostas) */
-button[kind="secondary"],
-button[data-testid="stBaseButton-secondary"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid #E5E7EB !important;
-    border-radius: 12px !important;
-    color: #374151 !important;
-    padding: 8px 16px !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03) !important;
-    transition: all 0.2s ease !important;
-}
-button[kind="secondary"] p,
-button[data-testid="stBaseButton-secondary"] p {
-    color: #374151 !important;
-    font-size: 0.9rem !important;
-}
-button[kind="secondary"]:hover,
-button[data-testid="stBaseButton-secondary"]:hover {
-    border-color: #38BDF8 !important;
-    background-color: #F0F9FF !important;
-    color: #0284C7 !important;
-}
-button[kind="secondary"]:hover p,
-button[data-testid="stBaseButton-secondary"]:hover p {
-    color: #0284C7 !important;
 }

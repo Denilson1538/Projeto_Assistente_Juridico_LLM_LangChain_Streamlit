@@ -4,3 +4,5 @@
 langchain
 .gitignore
 test.py
+usuarios.db
+__pycache__
